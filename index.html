@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adam Moujan · Cybersécurité</title>
+<meta name="description" content="Adam Moujan, étudiant ingénieur en 5e année en cybersécurité, réseaux et télécoms. Disponible dès février 2027 pour un stage PFE en cybersécurité.">
+<meta property="og:title" content="Adam Moujan · Cybersécurité">
+<meta property="og:description" content="Étudiant ingénieur en 5e année. Stage PFE en cybersécurité dès février 2027.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0E0A1A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss:#0E0A1A;
+  --panel:#171129;
+  --panel-2:#1E1636;
+  --line:#2C2347;
+  --text:#EDE7FB;
+  --muted:#A79CC6;
+  --violet:#9D6BFF;
+  --violet-light:#C9B3FF;
+  --violet-deep:#6B3FE0;
+  --display:"Chakra Petch", "Segoe UI", sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --wrap:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{
+  background:var(--abyss);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--violet-light);outline-offset:3px;border-radius:4px}
+::selection{background:var(--violet);color:#fff}
+
+/* background network */
+#net{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.veil{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 70% 20%, rgba(107,63,224,.16), transparent 70%),
+             radial-gradient(ellipse 60% 50% at 10% 90%, rgba(157,107,255,.08), transparent 70%)}
+main,header,footer{position:relative;z-index:1}
+
+/* progress */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:50;
+  background:linear-gradient(90deg,var(--violet-deep),var(--violet-light))}
+
+/* nav */
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(14,10,26,.72);border-bottom:1px solid transparent;transition:border-color .3s}
+header.scrolled{border-bottom-color:var(--line)}
+.nav{max-width:var(--wrap);margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:.01em}
+.brand svg{width:30px;height:30px}
+.nav-links{display:flex;gap:24px;margin-left:auto;list-style:none}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:15px;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{padding:5px 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--violet);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .15s, background .2s, border-color .2s, box-shadow .2s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--violet);color:#fff;box-shadow:0 0 0 0 rgba(157,107,255,.5)}
+.btn-primary:hover{background:#8A55FF;box-shadow:0 8px 30px -8px rgba(157,107,255,.7)}
+.btn-ghost{border:1px solid var(--line);color:var(--text);background:rgba(23,17,41,.6)}
+.btn-ghost:hover{border-color:var(--violet)}
+.btn svg{width:17px;height:17px}
+.nav .btn{padding:8px 14px;font-size:14px}
+
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{min-height:calc(100vh - 70px);display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,.92fr);gap:56px;align-items:center;padding-top:40px;padding-bottom:72px}
+.status{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(23,17,41,.7);font-size:14px;color:var(--violet-light)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--violet-light);position:relative}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--violet-light);animation:ping 2s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(3);opacity:0}}
+.name{font-family:var(--display);font-weight:700;font-size:clamp(3.4rem,8vw,6.8rem);line-height:.92;letter-spacing:-.01em;margin:24px 0 24px;white-space:pre-line;
+  background:linear-gradient(180deg,#fff 20%,var(--violet-light) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.name .glyph{color:var(--violet);-webkit-text-fill-color:var(--violet)}
+.role{font-family:var(--display);font-weight:500;font-size:clamp(1.15rem,2vw,1.45rem);color:var(--text);max-width:30ch;line-height:1.35}
+.lead{color:var(--muted);margin-top:16px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+
+/* terminal */
+.term{background:rgba(16,11,30,.92);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 30px 80px -30px rgba(107,63,224,.55), inset 0 1px 0 rgba(201,179,255,.06)}
+.term-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(30,22,54,.7)}
+.term-title{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.term-led{display:flex;gap:6px}
+.term-led i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.term-led i:first-child{background:var(--violet)}
+.term-body{height:340px;overflow-y:auto;padding:16px 18px;font-family:var(--mono);font-size:14px;line-height:1.65;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.term-body .ln{white-space:pre-wrap;word-break:break-word}
+.term-body .cmd{color:var(--text)}
+.term-body .p{color:var(--violet)}
+.term-body .out{color:var(--muted)}
+.term-body .hl{color:var(--violet-light)}
+.term-body .err{color:#FF9DBB}
+.term-input{display:flex;gap:8px;align-items:center}
+.term-input input{flex:1;background:none;border:0;color:var(--text);font:inherit;caret-color:var(--violet-light);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.chip{font-family:var(--mono);font-size:12.5px;padding:5px 10px;border:1px solid var(--line);border-radius:7px;color:var(--muted);transition:color .2s,border-color .2s,background .2s}
+.chip:hover{color:var(--text);border-color:var(--violet);background:rgba(157,107,255,.1)}
+.term-hint{font-size:13px;color:var(--muted);margin:12px 4px 0}
+
+/* sections */
+section.block{padding:96px 0}
+.head{display:flex;align-items:baseline;gap:18px;margin-bottom:44px}
+.head h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4vw,2.9rem);line-height:1.1}
+.head .path{font-family:var(--mono);font-size:14px;color:var(--violet)}
+.head p{color:var(--muted);max-width:56ch}
+.sub-h{font-family:var(--display);font-weight:600;font-size:1.25rem;margin-bottom:22px;color:var(--violet-light)}
+
+/* parcours */
+.parcours{display:grid;grid-template-columns:1.35fr 1fr;gap:56px}
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--violet),var(--line) 80%)}
+.t-item{position:relative;padding-bottom:36px}
+.t-item:last-child{padding-bottom:0}
+.t-item::before{content:"";position:absolute;left:-28px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--abyss);border:2px solid var(--violet)}
+.t-item:first-child::before{background:var(--violet);box-shadow:0 0 0 5px rgba(157,107,255,.18)}
+.t-date{font-family:var(--mono);font-size:13px;color:var(--violet-light)}
+.t-role{font-family:var(--display);font-weight:600;font-size:1.25rem;line-height:1.3;margin-top:2px}
+.t-place{color:var(--muted);font-size:15px}
+.t-item ul{margin-top:10px;padding-left:18px;color:#D8D0EE}
+.t-item li{margin-bottom:5px}
+.t-item li::marker{color:var(--violet)}
+.side-card{border:1px solid var(--line);border-radius:14px;padding:24px;background:rgba(23,17,41,.6)}
+.side-card + .side-card{margin-top:20px}
+.edu{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.edu:last-child{border:0;margin:0;padding:0}
+.edu strong{display:block;font-weight:600;line-height:1.4}
+.edu span{color:var(--muted);font-size:15px}
+.langs{display:grid;gap:14px}
+.lang-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px}
+.lang-row b{font-weight:500}
+.lang-row em{font-style:normal;font-family:var(--mono);font-size:13px;color:var(--violet-light)}
+.meter{grid-column:1/-1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet-deep),var(--violet-light));border-radius:4px;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+
+/* projets */
+.projects{border-top:1px solid var(--line)}
+.proj{border-bottom:1px solid var(--line)}
+.proj-btn{width:100%;display:grid;grid-template-columns:1fr auto 28px;gap:20px;align-items:center;padding:26px 4px;text-align:left}
+.proj-btn:hover .proj-title{color:var(--violet-light)}
+.proj-title{font-family:var(--display);font-weight:600;font-size:clamp(1.15rem,2.2vw,1.5rem);line-height:1.3;transition:color .2s}
+.proj-sub{display:block;font-family:var(--body);font-weight:400;font-size:15px;color:var(--muted);margin-top:4px}
+.proj-date{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.proj-date.live{color:var(--violet-light)}
+.plus{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;position:relative;transition:transform .3s,border-color .2s}
+.plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:var(--violet-light);transform:translate(-50%,-50%)}
+.plus::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .3s}
+.proj-btn[aria-expanded="true"] .plus{border-color:var(--violet)}
+.proj-btn[aria-expanded="true"] .plus::after{transform:translate(-50%,-50%) rotate(0deg)}
+.proj-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.2,1)}
+.proj-panel.open{grid-template-rows:1fr}
+.proj-panel > div{overflow:hidden}
+.proj-inner{padding:0 4px 28px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:start}
+.proj-inner ul{padding-left:18px;color:#D8D0EE;max-width:68ch}
+.proj-inner li{margin-bottom:6px}
+.proj-inner li::marker{color:var(--violet)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:280px}
+.tag{font-family:var(--mono);font-size:12.5px;padding:4px 10px;border-radius:6px;background:rgba(157,107,255,.12);color:var(--violet-light);border:1px solid rgba(157,107,255,.25)}
+
+/* compétences */
+.skills{display:grid;grid-template-columns:280px 1fr;gap:28px;border:1px solid var(--line);border-radius:16px;background:rgba(23,17,41,.55);overflow:hidden}
+.tabs{display:flex;flex-direction:column;padding:10px;border-right:1px solid var(--line);background:rgba(14,10,26,.4)}
+.tab{text-align:left;padding:12px 14px;border-radius:9px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between;align-items:center;transition:background .2s,color .2s}
+.tab small{font-family:var(--mono);font-size:12px;opacity:.7}
+.tab:hover{color:var(--text);background:rgba(157,107,255,.07)}
+.tab[aria-selected="true"]{color:#fff;background:rgba(157,107,255,.16);box-shadow:inset 2px 0 0 var(--violet)}
+.tab-panel{padding:30px 30px 34px 2px}
+.tab-panel h3{font-family:var(--display);font-weight:600;font-size:1.6rem;line-height:1.2}
+.tab-panel p{color:var(--muted);margin:8px 0 22px;max-width:58ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tool{padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel);font-size:15px;opacity:0;transform:translateY(6px);animation:rise .35s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* certifications */
+.certs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cert{background:var(--abyss);padding:22px 22px 20px;display:flex;flex-direction:column;gap:6px;transition:background .2s}
+.cert:hover{background:var(--panel)}
+.cert b{font-weight:600;line-height:1.35}
+.cert span{color:var(--muted);font-size:14.5px}
+.cert .badge{align-self:flex-start;margin-top:6px;font-size:12.5px;font-family:var(--mono);padding:3px 9px;border-radius:6px;border:1px solid rgba(157,107,255,.4);color:var(--violet-light)}
+.cert.featured{grid-column:span 2;background:linear-gradient(140deg,rgba(107,63,224,.28),rgba(14,10,26,1) 70%)}
+.cert.featured b{font-family:var(--display);font-size:1.35rem}
+
+/* contact */
+.contact{border:1px solid var(--line);border-radius:20px;padding:64px 56px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 70% 120% at 100% 0%,rgba(107,63,224,.3),transparent 60%),var(--panel)}
+.contact h2{font-family:var(--display);font-weight:600;font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.1;max-width:20ch}
+.contact p{color:var(--muted);margin:16px 0 30px;max-width:52ch}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:28px}
+.mail a{font-family:var(--mono);font-size:clamp(1rem,2.4vw,1.35rem);color:var(--violet-light);text-decoration:none;border-bottom:1px dashed rgba(201,179,255,.5);padding-bottom:2px}
+.mail a:hover{border-bottom-style:solid}
+.copy{font-size:13px;padding:6px 11px;border:1px solid var(--line);border-radius:7px;color:var(--muted);transition:all .2s}
+.copy:hover{color:var(--text);border-color:var(--violet)}
+.copy.done{color:#fff;background:var(--violet);border-color:var(--violet)}
+
+footer{border-top:1px solid var(--line);margin-top:96px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;padding-top:28px;padding-bottom:36px;color:var(--muted);font-size:14px}
+
+/* reveal: one gentle moment per section heading only */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease, transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;min-height:auto;padding-top:48px}
+  .parcours{grid-template-columns:1fr}
+  .skills{grid-template-columns:1fr}
+  .tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .tab{white-space:nowrap}
+  .tab small{display:none}
+  .tab[aria-selected="true"]{box-shadow:inset 0 -2px 0 var(--violet)}
+  .tab-panel{padding:24px}
+  .certs{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+  .lang{margin-left:auto}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .term-body{height:300px;font-size:13px}
+  .proj-btn{grid-template-columns:1fr 28px}
+  .proj-date{grid-column:1;grid-row:2;margin-top:-10px}
+  .proj-inner{grid-template-columns:1fr}
+  .tags{justify-content:flex-start}
+  .certs{grid-template-columns:1fr}
+  .cert.featured{grid-column:auto}
+  .contact{padding:40px 24px}
+  section.block{padding:72px 0}
+  .head{flex-direction:column;gap:6px}
+  .nav .btn span{display:none}
+  footer .wrap{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+  .tool{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<header id="top">
+  <nav class="nav" aria-label="Navigation principale">
+    <a class="brand" href="#accueil" aria-label="Adam Moujan, accueil">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#171129" stroke="#9D6BFF" stroke-width="4"/><text x="32" y="41" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="22" fill="#C9B3FF">AM</text></svg>
+      Adam Moujan
+    </a>
+    <ul class="nav-links">
+      <li><a href="#parcours" data-i18n="nav.parcours">Parcours</a></li>
+      <li><a href="#projets" data-i18n="nav.projets">Projets</a></li>
+      <li><a href="#competences" data-i18n="nav.skills">Compétences</a></li>
+      <li><a href="#certifications" data-i18n="nav.certs">Certifications</a></li>
+      <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+    <div class="lang" role="group" aria-label="Langue">
+      <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn btn-primary" href="Adam_Moujan_CV.pdf" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+      <span data-i18n="nav.cv">CV</span>
+    </a>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section id="accueil" class="wrap hero">
+    <div>
+      <div class="status"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.status">Disponible dès février 2027 pour un stage PFE</span></div>
+      <h1 class="name" id="name" aria-label="Adam Moujan">Adam
+Moujan</h1>
+      <p class="role" data-i18n="hero.role">Étudiant ingénieur en 5e année en cybersécurité, réseaux et télécoms</p>
+      <p class="lead" data-i18n="hero.lead">Je cherche un stage de fin d’études en cybersécurité. Ce que je pratique : la supervision de la sécurité (SIEM), les tests d’intrusion, la sécurité applicative et les réseaux.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="Adam_Moujan_CV.pdf" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+          <span data-i18n="hero.cv">Télécharger mon CV</span>
+        </a>
+        <a class="btn btn-ghost" href="#contact" data-i18n="hero.contact">Me contacter</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="term" id="term">
+        <div class="term-bar">
+          <span class="term-title">adam@portfolio:~</span>
+          <span class="term-led" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="term-body" id="termBody" role="log" aria-live="polite">
+          <div class="term-input" id="termLine">
+            <span class="p">adam@portfolio:~$</span>
+            <input id="termInput" type="text" autocomplete="off" spellcheck="false" aria-label="Commande du terminal">
+          </div>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <p class="term-hint" data-i18n="hero.hint">Terminal interactif : tapez une commande ou cliquez sur une suggestion.</p>
+    </div>
+  </section>
+
+  <!-- PARCOURS -->
+  <section id="parcours" class="block">
+    <div class="wrap">
+      <div class="head reveal">
+        <h2 data-i18n="sec.parcours">Parcours</h2>
+        <span class="path">~/parcours</span>
+      </div>
+      <div class="parcours">
+        <div>
+          <h3 class="sub-h" data-i18n="sub.exp">Expériences professionnelles</h3>
+          <div class="timeline" id="timeline"></div>
+        </div>
+        <div>
+          <div class="side-card">
+            <h3 class="sub-h" data-i18n="sub.edu">Formation</h3>
+            <div id="edu"></div>
+          </div>
+          <div class="side-card">
+            <h3 class="sub-h" data-i18n="sub.langs">Langues</h3>
+            <div class="langs" id="langs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJETS -->
+  <section id="projets" class="block">
+    <div class="wrap">
+      <div class="head reveal">
+        <h2 data-i18n="sec.projets">Projets académiques</h2>
+        <span class="path">~/projets</span>
+      </div>
+      <div class="projects" id="projects"></div>
+    </div>
+  </section>
+
+  <!-- COMPETENCES -->
+  <section id="competences" class="block">
+    <div class="wrap">
+      <div class="head reveal">
+        <h2 data-i18n="sec.skills">Compétences</h2>
+        <span class="path">~/competences</span>
+      </div>
+      <div class="skills">
+        <div class="tabs" role="tablist" id="tabs" aria-label="Domaines de compétences"></div>
+        <div class="tab-panel" role="tabpanel" id="tabPanel" tabindex="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section id="certifications" class="block">
+    <div class="wrap">
+      <div class="head reveal">
+        <h2 data-i18n="sec.certs">Certifications</h2>
+        <span class="path">~/certifications</span>
+      </div>
+      <div class="certs" id="certs"></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="block">
+    <div class="wrap">
+      <div class="contact reveal">
+        <h2 data-i18n="contact.title">Vous recrutez un stagiaire PFE en cybersécurité ?</h2>
+        <p data-i18n="contact.text">Je suis disponible dès février 2027, avec une mobilité géographique dans tout le Maroc. Écrivez-moi, je réponds rapidement.</p>
+        <div class="mail">
+          <a href="mailto:adam.moujan777@gmail.com">adam.moujan777@gmail.com</a>
+          <button class="copy" id="copyMail" type="button" data-i18n="contact.copy">Copier</button>
+        </div>
+        <div class="cta">
+          <a class="btn btn-primary" href="mailto:adam.moujan777@gmail.com" data-i18n="contact.mail">Écrire un e-mail</a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/adam-moujan/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.2 21 14.5V21h-4v-5.8c0-1.4-.03-3.2-1.95-3.2-1.95 0-2.25 1.52-2.25 3.1V21H9z"/></svg>
+            LinkedIn
+          </a>
+          <a class="btn btn-ghost" href="Adam_Moujan_CV.pdf" download data-i18n="hero.cv">Télécharger mon CV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Adam Moujan</span>
+    <a href="#accueil" data-i18n="footer.top">Revenir en haut</a>
+  </div>
+</footer>
+
+<noscript><p style="position:relative;z-index:2;max-width:640px;margin:24px auto;padding:0 24px;color:#EDE7FB">Activez JavaScript pour voir le détail de mon parcours, ou téléchargez mon CV : <a href="Adam_Moujan_CV.pdf">Adam_Moujan_CV.pdf</a>.</p></noscript>
+
+<script>
+(() => {
+const EMAIL = "adam.moujan777@gmail.com";
+const LINKEDIN = "https://www.linkedin.com/in/adam-moujan/";
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- content ---------------- */
+const T = {
+  fr: {
+    "nav.parcours":"Parcours","nav.projets":"Projets","nav.skills":"Compétences","nav.certs":"Certifications","nav.contact":"Contact","nav.cv":"CV",
+    "hero.status":"Disponible dès février 2027 pour un stage PFE",
+    "hero.role":"Étudiant ingénieur en 5e année en cybersécurité, réseaux et télécoms",
+    "hero.lead":"Je cherche un stage de fin d’études en cybersécurité. Ce que je pratique : la supervision de la sécurité (SIEM), les tests d’intrusion, la sécurité applicative et les réseaux.",
+    "hero.cv":"Télécharger mon CV","hero.contact":"Me contacter",
+    "hero.hint":"Terminal interactif : tapez une commande ou cliquez sur une suggestion.",
+    "sec.parcours":"Parcours","sec.projets":"Projets académiques","sec.skills":"Compétences","sec.certs":"Certifications",
+    "sub.exp":"Expériences professionnelles","sub.edu":"Formation","sub.langs":"Langues",
+    "contact.title":"Vous recrutez un stagiaire PFE en cybersécurité ?",
+    "contact.text":"Je suis disponible dès février 2027, avec une mobilité géographique dans tout le Maroc. Écrivez-moi, je réponds rapidement.",
+    "contact.copy":"Copier","contact.copied":"Copié","contact.mail":"Écrire un e-mail",
+    "footer.top":"Revenir en haut",
+    "proj.live":"en cours","cert.progress":"En cours","tools":"outils"
+  },
+  en: {
+    "nav.parcours":"Background","nav.projets":"Projects","nav.skills":"Skills","nav.certs":"Certifications","nav.contact":"Contact","nav.cv":"Resume",
+    "hero.status":"Available from February 2027 for an end-of-studies internship",
+    "hero.role":"Final-year engineering student in cybersecurity, networks and telecommunications",
+    "hero.lead":"I’m looking for an end-of-studies internship in cybersecurity. What I work on: security monitoring (SIEM), penetration testing, application security and networks.",
+    "hero.cv":"Download my resume","hero.contact":"Get in touch",
+    "hero.hint":"Interactive terminal: type a command or click a suggestion.",
+    "sec.parcours":"Background","sec.projets":"Academic projects","sec.skills":"Skills","sec.certs":"Certifications",
+    "sub.exp":"Work experience","sub.edu":"Education","sub.langs":"Languages",
+    "contact.title":"Hiring a cybersecurity intern?",
+    "contact.text":"I’m available from February 2027 and can relocate anywhere in Morocco. Send me an email and I’ll get back to you quickly.",
+    "contact.copy":"Copy","contact.copied":"Copied","contact.mail":"Send an email",
+    "footer.top":"Back to top",
+    "proj.live":"in progress","cert.progress":"In progress","tools":"tools"
+  }
+};
+
+const DATA = {
+  fr: {
+    exp: [
+      {date:"07/2026 – 09/2026", role:"Stagiaire DevSecOps et développement web", place:"Navipeint, Dakhla",
+       items:["SonarQube (SAST) et OWASP ZAP (DAST) intégrés au cycle de développement pour détecter les failles.",
+              "Espace interne sécurisé : gestion des accès et journalisation des événements de sécurité (logique SIEM).",
+              "Site de l’entreprise développé de bout en bout (Express.js) et déployé sur Kubernetes avec Nginx."]},
+      {date:"06/2025 – 08/2025", role:"Stagiaire IT", place:"Hôtel Pickalbatros Palais des Roses, Agadir",
+       items:["Mise en place de la sauvegarde automatique des données des employés (Synology NAS, Veeam Backup).",
+              "Installation et maintenance des points d’accès Wi-Fi, des caméras IP et du matériel informatique."]},
+      {date:"08/2021 – 03/2022", role:"Assistant technique, projet Leia", place:"Webhelp, Agadir",
+       items:["Traitement des réclamations clients : accès perdus, appareils Apple, abonnements et paiements."]}
+    ],
+    edu: [
+      {t:"Cycle ingénieur en cybersécurité, réseaux et télécoms", s:"École Polytechnique Privée, Agadir · 2022 – 2027"},
+      {t:"Baccalauréat international, SVT, option français", s:"Lycée Youssef Ben Tachefine · 2017"}
+    ],
+    langs: [["Arabe","Langue maternelle",100],["Français","C1",85],["Anglais","C1",85],["Espagnol","A2",35]],
+    projects: [
+      {title:"Wazuh, MISP et Logstash", sub:"Module d’analyse de sécurité préventive", date:"12/2026 – en cours", live:true,
+       items:["Intégration de Wazuh (SIEM/XDR), MISP (renseignement sur les menaces) et Logstash dans un même module.",
+              "Objectif : centraliser les journaux de sécurité, enrichir les alertes avec le renseignement sur les menaces et détecter les menaces en amont."],
+       tags:["Wazuh","MISP","Logstash","SIEM"]},
+      {title:"Lifetime", sub:"Transmission en temps réel des données vitales d’un patient", date:"2025 – 2026",
+       items:["Application multiplateforme qui relie l’ambulance à la clinique choisie.",
+              "Attention portée à la confidentialité des données de santé, de la saisie à la transmission."],
+       tags:["Multiplateforme","Temps réel","Données de santé"]},
+      {title:"Sécurité offensive et défensive", sub:"Travaux pratiques encadrés", date:"2025 – 2026",
+       items:["Tests d’intrusion encadrés (Metasploit), scans de vulnérabilités (Nmap) et analyse de trafic (Wireshark).",
+              "Audit de mots de passe (John the Ripper, Hydra).",
+              "Initiation à la rétro-ingénierie (Ghidra), à l’investigation mémoire (Volatility) et aux règles YARA."],
+       tags:["Metasploit","Nmap","Wireshark","Hydra","Ghidra","YARA"]},
+      {title:"Qualité et sécurité du code", sub:"Module d’analyse avec SonarQube", date:"2025 – 2026",
+       items:["Analyse régulière de sites statiques et d’applications web dynamiques déployées avec Docker.",
+              "Détection des bugs et des vulnérabilités avant la mise en production."],
+       tags:["SonarQube","SAST","Docker"]}
+    ],
+    skills: [
+      {k:"SOC", name:"Opérations de sécurité", desc:"Collecter, corréler et analyser les événements de sécurité pour détecter les menaces tôt.",
+       tools:["SIEM (Wazuh)","MISP","Logstash","IDS/IPS","Réponse aux incidents"]},
+      {k:"Pentest", name:"Pentest et sécurité applicative", desc:"Tester des systèmes et des applications web pour trouver les failles avant les attaquants.",
+       tools:["Nmap","Metasploit","Hydra","John the Ripper","Wireshark","OWASP ZAP","SonarQube","OWASP Top 10"]},
+      {k:"IAM", name:"Gestion des identités et des accès", desc:"Contrôler qui accède à quoi, et garder une trace de chaque accès.",
+       tools:["Authentification","Autorisation","Fédération d’identités","PAM","Contrôle d’accès"]},
+      {k:"Data", name:"Protection des données", desc:"Garder les données confidentielles et récupérables en cas d’incident.",
+       tools:["Cryptographie","Confidentialité","Sauvegarde et reprise","Synology NAS","Veeam Backup"]},
+      {k:"Réseau", name:"Réseaux", desc:"Concevoir, configurer et sécuriser des réseaux d’entreprise (modules CCNA 1 à 4).",
+       tools:["Cisco IOS","VLAN","VLSM","OSPF","STP","HSRP","ACL","NAT/PAT","VPN","IPv4/IPv6"]},
+      {k:"Télécom", name:"Télécoms", desc:"Les bases de ma spécialité réseaux et télécommunications.",
+       tools:["Liaisons WAN","Wi-Fi","Téléphonie sur IP","Modèles OSI et TCP/IP"]},
+      {k:"Sys", name:"Systèmes et cloud", desc:"Administrer, automatiser et déployer.",
+       tools:["Linux","Bash","Python","Docker","Kubernetes","Nginx","AWS"]}
+    ],
+    certs: [
+      {name:"CompTIA Security+ (V8, SY0-801)", by:"CompTIA", progress:true},
+      {name:"CCNA 1 & 2", by:"Cisco"},
+      {name:"CCNA 3 & 4", by:"Cisco"},
+      {name:"Foundations of Cybersecurity", by:"Google"},
+      {name:"Introduction to Cloud Computing", by:"AWS"},
+      {name:"AI for Everyone", by:"DeepLearning.AI"},
+      {name:"Machine Learning with PySpark", by:"Coursera"}
+    ]
+  },
+  en: {
+    exp: [
+      {date:"07/2026 – 09/2026", role:"DevSecOps & Web Development Intern", place:"Navipeint, Dakhla",
+       items:["Integrated SonarQube (SAST) and OWASP ZAP (DAST) into the development workflow to catch vulnerabilities.",
+              "Built a secure internal area with access management and security event logging (SIEM-style).",
+              "Built the company website end to end (Express.js) and deployed it on Kubernetes with Nginx."]},
+      {date:"06/2025 – 08/2025", role:"IT Intern", place:"Pickalbatros Palais des Roses Hotel, Agadir",
+       items:["Set up automated backups of employee data (Synology NAS, Veeam Backup).",
+              "Installed and maintained Wi-Fi access points, IP cameras and IT equipment."]},
+      {date:"08/2021 – 03/2022", role:"Technical Support Assistant, Leia project", place:"Webhelp, Agadir",
+       items:["Handled customer claims on lost account access, Apple devices, subscriptions and payments."]}
+    ],
+    edu: [
+      {t:"Engineering degree in cybersecurity, networks and telecommunications", s:"École Polytechnique Privée, Agadir · 2022 – 2027"},
+      {t:"Baccalaureate in Life and Earth Sciences, French option", s:"Youssef Ben Tachefine High School · 2017"}
+    ],
+    langs: [["Arabic","Native",100],["French","C1",85],["English","C1",85],["Spanish","A2",35]],
+    projects: [
+      {title:"Wazuh, MISP and Logstash", sub:"Preventive security analysis module", date:"12/2026 – in progress", live:true,
+       items:["Integrating Wazuh (SIEM/XDR), MISP (threat intelligence) and Logstash into a single module.",
+              "Goal: centralize security logs, enrich alerts with threat intelligence and detect threats early."],
+       tags:["Wazuh","MISP","Logstash","SIEM"]},
+      {title:"Lifetime", sub:"Real-time transmission of a patient’s vital signs", date:"2025 – 2026",
+       items:["Cross-platform application connecting the ambulance to the chosen clinic.",
+              "Built with attention to the confidentiality of health data, from capture to transmission."],
+       tags:["Cross-platform","Real time","Health data"]},
+      {title:"Offensive and defensive security", sub:"Supervised hands-on labs", date:"2025 – 2026",
+       items:["Supervised penetration tests (Metasploit), vulnerability scans (Nmap) and traffic analysis (Wireshark).",
+              "Password audits (John the Ripper, Hydra).",
+              "Introduction to reverse engineering (Ghidra), memory forensics (Volatility) and YARA rules."],
+       tags:["Metasploit","Nmap","Wireshark","Hydra","Ghidra","YARA"]},
+      {title:"Code quality and security", sub:"Analysis module with SonarQube", date:"2025 – 2026",
+       items:["Regular analysis of static websites and dynamic web applications deployed with Docker.",
+              "Found bugs and vulnerabilities before release."],
+       tags:["SonarQube","SAST","Docker"]}
+    ],
+    skills: [
+      {k:"SOC", name:"Security operations", desc:"Collect, correlate and analyze security events to catch threats early.",
+       tools:["SIEM (Wazuh)","MISP","Logstash","IDS/IPS","Incident response"]},
+      {k:"Pentest", name:"Pentesting and application security", desc:"Test systems and web applications to find weaknesses before attackers do.",
+       tools:["Nmap","Metasploit","Hydra","John the Ripper","Wireshark","OWASP ZAP","SonarQube","OWASP Top 10"]},
+      {k:"IAM", name:"Identity and access management", desc:"Control who can access what, and keep a record of every access.",
+       tools:["Authentication","Authorization","Identity federation","PAM","Access control"]},
+      {k:"Data", name:"Data protection", desc:"Keep data confidential and recoverable after an incident.",
+       tools:["Cryptography","Confidentiality","Backup and recovery","Synology NAS","Veeam Backup"]},
+      {k:"Network", name:"Networking", desc:"Design, configure and secure enterprise networks (CCNA modules 1 to 4).",
+       tools:["Cisco IOS","VLAN","VLSM","OSPF","STP","HSRP","ACL","NAT/PAT","VPN","IPv4/IPv6"]},
+      {k:"Telecom", name:"Telecommunications", desc:"The core of my networks and telecom major.",
+       tools:["WAN links","Wi-Fi","Voice over IP","OSI and TCP/IP models"]},
+      {k:"Sys", name:"Systems and cloud", desc:"Administer, automate and deploy.",
+       tools:["Linux","Bash","Python","Docker","Kubernetes","Nginx","AWS"]}
+    ],
+    certs: [
+      {name:"CompTIA Security+ (V8, SY0-801)", by:"CompTIA", progress:true},
+      {name:"CCNA 1 & 2", by:"Cisco"},
+      {name:"CCNA 3 & 4", by:"Cisco"},
+      {name:"Foundations of Cybersecurity", by:"Google"},
+      {name:"Introduction to Cloud Computing", by:"AWS"},
+      {name:"AI for Everyone", by:"DeepLearning.AI"},
+      {name:"Machine Learning with PySpark", by:"Coursera"}
+    ]
+  }
+};
+
+let lang = "fr", saved = null;
+try { saved = localStorage.getItem("lang"); } catch(e) {}
+if (saved === "en" || saved === "fr") lang = saved;
+else if ((navigator.language || "").toLowerCase().startsWith("en")) lang = "en";
+const t = k => T[lang][k] || k;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------------- render ---------------- */
+let activeSkill = 0;
+const openProjects = new Set([0]);
+
+function render() {
+  const D = DATA[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+
+  document.getElementById("timeline").innerHTML = D.exp.map(e => `
+    <div class="t-item">
+      <div class="t-date">${esc(e.date)}</div>
+      <div class="t-role">${esc(e.role)}</div>
+      <div class="t-place">${esc(e.place)}</div>
+      <ul>${e.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+    </div>`).join("");
+
+  document.getElementById("edu").innerHTML = D.edu.map(e => `
+    <div class="edu"><strong>${esc(e.t)}</strong><span>${esc(e.s)}</span></div>`).join("");
+
+  document.getElementById("langs").innerHTML = D.langs.map(([l, lvl, pct]) => `
+    <div class="lang-row"><b>${esc(l)}</b><em>${esc(lvl)}</em><div class="meter"><i data-w="${pct}"></i></div></div>`).join("");
+  fillMeters();
+
+  document.getElementById("projects").innerHTML = D.projects.map((p, i) => `
+    <div class="proj">
+      <button class="proj-btn" type="button" aria-expanded="${openProjects.has(i)}" aria-controls="pp${i}" data-i="${i}">
+        <span class="proj-title">${esc(p.title)}<span class="proj-sub">${esc(p.sub)}</span></span>
+        <span class="proj-date${p.live ? " live" : ""}">${esc(p.date)}</span>
+        <span class="plus" aria-hidden="true"></span>
+      </button>
+      <div class="proj-panel${openProjects.has(i) ? " open" : ""}" id="pp${i}">
+        <div><div class="proj-inner">
+          <ul>${p.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          <div class="tags">${p.tags.map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div>
+        </div></div>
+      </div>
+    </div>`).join("");
+
+  document.getElementById("tabs").innerHTML = D.skills.map((s, i) => `
+    <button class="tab" role="tab" type="button" id="tab${i}" aria-selected="${i === activeSkill}" aria-controls="tabPanel" tabindex="${i === activeSkill ? 0 : -1}" data-i="${i}">
+      <span>${esc(s.name)}</span><small>${s.tools.length}</small>
+    </button>`).join("");
+  renderSkill();
+
+  document.getElementById("certs").innerHTML = D.certs.map(c => `
+    <div class="cert${c.progress ? " featured" : ""}">
+      <b>${esc(c.name)}</b><span>${esc(c.by)}</span>
+      ${c.progress ? `<span class="badge">${esc(t("cert.progress"))}</span>` : ""}
+    </div>`).join("");
+
+  renderChips();
+}
+
+function renderSkill() {
+  const s = DATA[lang].skills[activeSkill];
+  const panel = document.getElementById("tabPanel");
+  panel.setAttribute("aria-labelledby", "tab" + activeSkill);
+  panel.innerHTML = `<h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>
+    <div class="tools">${s.tools.map((x, i) => `<span class="tool" style="animation-delay:${i * 45}ms">${esc(x)}</span>`).join("")}</div>`;
+}
+
+function fillMeters() {
+  const meters = document.querySelectorAll(".meter i");
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.style.width = en.target.dataset.w + "%"; io.unobserve(en.target); } });
+  }, {threshold: .4});
+  meters.forEach(m => io.observe(m));
+}
+
+/* projects toggle */
+document.getElementById("projects").addEventListener("click", e => {
+  const btn = e.target.closest(".proj-btn"); if (!btn) return;
+  const i = +btn.dataset.i, open = btn.getAttribute("aria-expanded") === "true";
+  btn.setAttribute("aria-expanded", !open);
+  document.getElementById("pp" + i).classList.toggle("open", !open);
+  open ? openProjects.delete(i) : openProjects.add(i);
+});
+
+/* skills tabs */
+const tabsEl = document.getElementById("tabs");
+function selectTab(i, focus) {
+  activeSkill = i;
+  tabsEl.querySelectorAll(".tab").forEach((b, j) => { b.setAttribute("aria-selected", j === i); b.tabIndex = j === i ? 0 : -1; });
+  renderSkill();
+  if (focus) tabsEl.querySelectorAll(".tab")[i].focus();
+}
+tabsEl.addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) selectTab(+b.dataset.i); });
+tabsEl.addEventListener("keydown", e => {
+  const n = DATA[lang].skills.length;
+  if (["ArrowDown","ArrowRight"].includes(e.key)) { e.preventDefault(); selectTab((activeSkill + 1) % n, true); }
+  if (["ArrowUp","ArrowLeft"].includes(e.key)) { e.preventDefault(); selectTab((activeSkill - 1 + n) % n, true); }
+});
+
+/* language */
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
+function setLang(l, announce) {
+  if (l === lang) return;
+  lang = l;
+  try { localStorage.setItem("lang", l); } catch(e) {}
+  render();
+  if (announce) print([{c:"out", s: l === "en" ? "Language: English" : "Langue : français"}]);
+}
+
+/* copy email */
+const copyBtn = document.getElementById("copyMail");
+copyBtn.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(EMAIL); } catch(e) {
+    const ta = document.createElement("textarea"); ta.value = EMAIL; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  copyBtn.textContent = t("contact.copied"); copyBtn.classList.add("done");
+  setTimeout(() => { copyBtn.textContent = t("contact.copy"); copyBtn.classList.remove("done"); }, 1800);
+});
+
+/* ---------------- terminal ---------------- */
+const body = document.getElementById("termBody");
+const line = document.getElementById("termLine");
+const input = document.getElementById("termInput");
+const history = []; let hIdx = 0;
+
+function print(lines) {
+  lines.forEach(l => {
+    const d = document.createElement("div");
+    d.className = "ln " + (l.c || "out");
+    if (l.html) d.innerHTML = l.html; else d.textContent = l.s;
+    body.insertBefore(d, line);
+  });
+  body.scrollTop = body.scrollHeight;
+}
+function echo(cmd) { print([{c:"cmd", html:`<span class="p">adam@portfolio:~$</span> ${esc(cmd)}`}]); }
+
+const CMDS = {
+  help: () => lang === "fr" ? [
+      {c:"hl", s:"Commandes disponibles :"},
+      {s:"  whoami        qui je suis"},
+      {s:"  parcours      mes expériences"},
+      {s:"  projets       mes projets académiques"},
+      {s:"  skills        mes compétences par domaine"},
+      {s:"  certs         mes certifications"},
+      {s:"  contact       me joindre"},
+      {s:"  cv            télécharger mon CV (PDF)"},
+      {s:"  lang en|fr    changer de langue"},
+      {s:"  clear         effacer le terminal"}
+    ] : [
+      {c:"hl", s:"Available commands:"},
+      {s:"  whoami        who I am"},
+      {s:"  parcours      my work experience"},
+      {s:"  projets       my academic projects"},
+      {s:"  skills        my skills by area"},
+      {s:"  certs         my certifications"},
+      {s:"  contact       reach me"},
+      {s:"  cv            download my resume (PDF, French)"},
+      {s:"  lang en|fr    switch language"},
+      {s:"  clear         clear the terminal"}
+    ],
+  whoami: () => lang === "fr" ? [
+      {c:"hl", s:"Adam Moujan"},
+      {s:"Étudiant ingénieur en 5e année, cybersécurité, réseaux et télécoms."},
+      {s:"École Polytechnique Privée, Agadir (2022 – 2027)."},
+      {s:"Je cherche un stage PFE en cybersécurité, dès février 2027."},
+      {s:"Tapez « help » pour la suite."}
+    ] : [
+      {c:"hl", s:"Adam Moujan"},
+      {s:"Final-year engineering student in cybersecurity, networks and telecom."},
+      {s:"École Polytechnique Privée, Agadir (2022 – 2027)."},
+      {s:"Looking for a cybersecurity internship from February 2027."},
+      {s:"Type “help” to see more."}
+    ],
+  parcours: () => DATA[lang].exp.flatMap(e => [{c:"hl", s:`${e.date}  ${e.role}`}, {s:`             ${e.place}`}]),
+  projets: () => DATA[lang].projects.map(p => ({html:`<span class="hl">▸ ${esc(p.title)}</span>  ${esc(p.date)}`})),
+  skills: () => DATA[lang].skills.map(s => ({html:`<span class="hl">${esc(s.k.padEnd(9))}</span>${esc(s.tools.join(", "))}`})),
+  certs: () => DATA[lang].certs.map(c => ({html:`${c.progress ? '<span class="hl">[…]</span>' : '<span class="hl">[✓]</span>'} ${esc(c.name)} · ${esc(c.by)}`})),
+  contact: () => [
+      {html:`email     <a class="hl" href="mailto:${EMAIL}">${EMAIL}</a>`},
+      {html:`linkedin  <a class="hl" href="${LINKEDIN}" target="_blank" rel="noopener">linkedin.com/in/adam-moujan</a>`}
+    ],
+  cv: () => { const a = document.createElement("a"); a.href = "Adam_Moujan_CV.pdf"; a.download = "Adam_Moujan_CV.pdf"; document.body.appendChild(a); a.click(); a.remove();
+      return [{s: lang === "fr" ? "Téléchargement de Adam_Moujan_CV.pdf…" : "Downloading Adam_Moujan_CV.pdf (French)…"}]; },
+  clear: () => { body.querySelectorAll(".ln").forEach(n => n.remove()); return []; },
+  ls: () => [{s:"parcours/  projets/  competences/  certifications/  Adam_Moujan_CV.pdf"}],
+  "sudo hire-me": () => [{c:"hl", s: lang === "fr" ? "Accès accordé. Prochaine étape : " + EMAIL : "Access granted. Next step: " + EMAIL}],
+};
+const ALIASES = {experience:"parcours", exp:"parcours", projects:"projets", competences:"skills", "compétences":"skills", certifications:"certs", "?":"help", resume:"cv"};
+
+function run(raw) {
+  const cmd = raw.trim(); if (!cmd) return;
+  echo(cmd);
+  history.push(cmd); hIdx = history.length;
+  const low = cmd.toLowerCase();
+  if (low.startsWith("lang ")) {
+    const l = low.split(/\s+/)[1];
+    if (l === "fr" || l === "en") { setLang(l, true); } else print([{c:"err", s: lang === "fr" ? "Usage : lang fr | lang en" : "Usage: lang fr | lang en"}]);
+    return;
+  }
+  if (low.startsWith("sudo") && low !== "sudo hire-me") { print([{c:"err", s: lang === "fr" ? "Permission refusée. Essayez « sudo hire-me »." : "Permission denied. Try “sudo hire-me”."}]); return; }
+  const key = ALIASES[low] || low;
+  const fn = CMDS[key];
+  if (fn) print(fn());
+  else print([{c:"err", s: lang === "fr" ? `Commande introuvable : ${cmd}. Tapez « help » pour la liste.` : `Command not found: ${cmd}. Type “help” for the list.`}]);
+  if (["projets","skills","parcours","certs"].includes(key)) {
+    const target = {projets:"projets", skills:"competences", parcours:"parcours", certs:"certifications"}[key];
+    print([{html:`<a class="hl" href="#${target}">${lang === "fr" ? "→ voir la section" : "→ view section"}</a>`}]);
+  }
+}
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") { run(input.value); input.value = ""; }
+  else if (e.key === "ArrowUp") { if (hIdx > 0) { hIdx--; input.value = history[hIdx]; } e.preventDefault(); }
+  else if (e.key === "ArrowDown") { if (hIdx < history.length - 1) { hIdx++; input.value = history[hIdx]; } else { hIdx = history.length; input.value = ""; } e.preventDefault(); }
+  else if (e.key === "Tab") {
+    const v = input.value.toLowerCase(); if (!v) return;
+    const m = Object.keys(CMDS).find(k => k.startsWith(v)); if (m) { input.value = m; e.preventDefault(); }
+  }
+});
+body.addEventListener("click", e => { if (!e.target.closest("a")) input.focus({preventScroll:true}); });
+
+function renderChips() {
+  const chips = ["whoami","projets","skills","certs","contact","cv","help"];
+  document.getElementById("chips").innerHTML = chips.map(c => `<button class="chip" type="button" data-c="${c}">${c}</button>`).join("");
+}
+document.getElementById("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return; run(b.dataset.c);
+});
+
+function autoType(text, done) {
+  if (reduce) { run(text); done && done(); return; }
+  let i = 0;
+  const step = () => {
+    input.value = text.slice(0, ++i);
+    if (i < text.length) setTimeout(step, 70 + Math.random() * 60);
+    else setTimeout(() => { run(text); input.value = ""; done && done(); }, 260);
+  };
+  step();
+}
+
+/* ---------------- name decrypt (one load moment) ---------------- */
+function decrypt(el, text, dur) {
+  if (reduce) { el.textContent = text; return; }
+  const glyphs = "ABCDEF0123456789#$%&@<>/\\{}[]=+";
+  const start = performance.now();
+  const frame = now => {
+    const p = Math.min(1, (now - start) / dur);
+    const solved = Math.floor(p * text.length);
+    let out = "";
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === " " || ch === "\n" || i < solved) out += esc(ch);
+      else out += `<span class="glyph">${esc(glyphs[(Math.random() * glyphs.length) | 0])}</span>`;
+    }
+    el.innerHTML = out;
+    if (p < 1) requestAnimationFrame(frame); else el.textContent = text;
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- background network ---------------- */
+function network() {
+  const c = document.getElementById("net"), ctx = c.getContext("2d");
+  let w, h, dpr, nodes = [], mouse = {x:-9999, y:-9999};
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr;
+    const count = Math.round(Math.min(90, (innerWidth * innerHeight) / 16000));
+    nodes = Array.from({length: count}, () => ({x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - .5) * .25 * dpr, vy: (Math.random() - .5) * .25 * dpr, r: (Math.random() * 1.4 + .8) * dpr}));
+  };
+  resize(); addEventListener("resize", resize);
+  addEventListener("pointermove", e => { mouse.x = e.clientX * dpr; mouse.y = e.clientY * dpr; });
+  addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
+  const LINK = 140, MOUSE = 190;
+  let running = true;
+  document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) requestAnimationFrame(draw); });
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const L = LINK * dpr, M = MOUSE * dpr;
+    for (const n of nodes) {
+      if (!reduce) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > w) n.vx *= -1; if (n.y < 0 || n.y > h) n.vy *= -1; }
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
+        if (d < L) { ctx.strokeStyle = `rgba(157,107,255,${(1 - d / L) * .22})`; ctx.lineWidth = dpr * .8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+      const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+      if (md < M) { ctx.strokeStyle = `rgba(201,179,255,${(1 - md / M) * .55})`; ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); }
+      ctx.fillStyle = md < M ? "rgba(201,179,255,.95)" : "rgba(157,107,255,.55)";
+      ctx.beginPath(); ctx.arc(a.x, a.y, md < M ? a.r * 1.6 : a.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (running && !reduce) requestAnimationFrame(draw);
+  }
+  draw();
+  if (reduce) addEventListener("pointermove", () => requestAnimationFrame(draw));
+}
+
+/* ---------------- scroll: header, progress, active nav, reveal ---------------- */
+const header = document.querySelector("header"), bar = document.getElementById("progress");
+const links = [...document.querySelectorAll(".nav-links a")];
+const sections = links.map(a => document.querySelector(a.getAttribute("href")));
+function onScroll() {
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
+  header.classList.toggle("scrolled", y > 10);
+  let cur = -1; sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 140) cur = i; });
+  links.forEach((a, i) => a.classList.toggle("active", i === cur));
+}
+addEventListener("scroll", onScroll, {passive:true});
+const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rio.unobserve(e.target); } }), {threshold:.2});
+document.querySelectorAll(".reveal").forEach(el => rio.observe(el));
+
+/* ---------------- boot ---------------- */
+render();
+onScroll();
+network();
+decrypt(document.getElementById("name"), "Adam\nMoujan", 1300);
+setTimeout(() => autoType("whoami"), reduce ? 0 : 900);
+})();
+</script>
+</body>
+</html>
